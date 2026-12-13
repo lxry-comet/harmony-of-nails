@@ -1,83 +1,96 @@
 import { useEffect, useMemo, useState } from 'react'
-import services from '../../json/uslugi.json'
 import styles from './Portfolio.module.css'
 
-const przedluzenie01 =
-	'/harmony-of-nails/images/PrzedłużanieZelemNaFormie_01.jpg'
-const przedluzenie02 =
-	'/harmony-of-nails/images/PrzedłużanieZelemNaFormie_02.jpg'
-const odnowa01 = '/harmony-of-nails/images/OdnowaZelowa_01.jpg'
-const odnowa02 = '/harmony-of-nails/images/OdnowaZelowa_02.jpg'
-const odnowa03 = '/harmony-of-nails/images/OdnowaZelowa_03.jpg'
-const odnowa04 = '/harmony-of-nails/images/OdnowaZelowa_04.jpeg'
-const hybryda01 = '/harmony-of-nails/images/ManicureHybrydowy_01.jpg'
-const hybryda02 = '/harmony-of-nails/images/ManicureHybrydowy_02.jpg'
-const hybryda03 = '/harmony-of-nails/images/ManicureHybrydowy_03.jpg'
-const hybryda04 = '/harmony-of-nails/images/ManicureHybrydowy_04.jpg'
-const rzesy01 = '/harmony-of-nails/images/Rzesy_01.jpg'
+const IMG = `${import.meta.env.BASE_URL}images/`
+// encodeURI нужен для файлов с польскими буквами (laminacja-rzęs, farbką)
+const img = file => encodeURI(`${IMG}${file}`)
 
-const serviceImageMap = [
+// item(подпись, ...файлы) -> { caption, images }
+const item = (caption, ...files) => ({ caption, images: files.map(img) })
+
+const categories = [
 	{
 		title: 'Manicure',
-		subtitle: 'Przedłużanie żelem na formie',
-		images: [przedluzenie01, przedluzenie02]
-	},
-	{
-		title: 'Manicure',
-		subtitle: 'Odnowa żelowa',
-		images: [odnowa01, odnowa02, odnowa03, odnowa04]
-	},
-	{
-		title: 'Manicure',
-		subtitle: 'Manicure hybrydowy',
-		images: [hybryda01, hybryda02, hybryda03, hybryda04]
+		items: [
+			item(
+				'Przedłużanie żelem na formie',
+				'PrzedłużanieZelemNaFormie_01.jpg',
+				'PrzedłużanieZelemNaFormie_02.jpg'
+			),
+			item(
+				'Odnowa żelowa',
+				'OdnowaZelowa_01.jpg',
+				'OdnowaZelowa_02.jpg',
+				'OdnowaZelowa_03.jpg',
+				'OdnowaZelowa_04.jpeg'
+			),
+			item(
+				'Manicure hybrydowy',
+				'ManicureHybrydowy_01.jpg',
+				'ManicureHybrydowy_02.jpg',
+				'ManicureHybrydowy_03.jpg',
+				'ManicureHybrydowy_04.jpg'
+			)
+		]
 	},
 	{
 		title: 'Stylizacja rzęs',
-		images: [rzesy01]
+		items: [
+			item('Założenie 1:1', '1do1.jpg'),
+			item('Założenie 2:1', '2do1.jpg'),
+			item('Założenie 3-4D', '3na4do1.jpg'),
+			item('Założenie 5-6D', '5na6do1.jpg'),
+			item('Założenie 6D+', '6Dplus.jpg'),
+			item('Efekt Kim', 'Efekt-Kim.jpg'),
+			item('Mokry efekt', 'mokry-efekt.jpg'),
+			item('Połówka', 'polowka.jpg'),
+			item('Stylizacja dolnych rzęs', 'stylizacja-dolnych-rzes.jpg'),
+			item('Laminacja rzęs', 'laminacja-rzęs.jpg')
+		]
+	},
+	{
+		title: 'Stylizacja i regulacja brwi',
+		items: [
+			item('Stylizacja brwi', 'stylizacja-brwi.jpg'),
+			item('Regulacja brwi', 'regulacja-brwi.jpg'),
+			item('Laminacja brwi z farbką', 'laminacja-brwi-z-farbką.jpg')
+		]
+	},
+	{
+		title: 'Pedicure',
+		items: [
+			item('Pedicure hybrydowy', 'pedicure-hybrydowy.jpg'),
+			item('Opracowanie podeszwy stóp', 'opracowanie-podeszwy-stop.jpg')
+		]
 	}
 ]
 
-function normalize(value = '') {
-	return value
-		.toLowerCase()
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.replace(/\s+/g, ' ')
-		.trim()
-}
-
 export default function Portfolio() {
 	const [selectedImage, setSelectedImage] = useState(null)
+	const [failed, setFailed] = useState(() => new Set())
 
-	const portfolioGroups = useMemo(() => {
-		return services.reduce((acc, service) => {
-			const match = serviceImageMap.find(entry => {
-				if (entry.title !== service.title) {
-					return false
-				}
+	const handleError = src =>
+		setFailed(prev => (prev.has(src) ? prev : new Set(prev).add(src)))
 
-				if (!entry.subtitle) {
-					return !service.subtitle
-				}
-
-				return normalize(entry.subtitle) === normalize(service.subtitle)
-			})
-
-			if (!match) {
-				return acc
-			}
-
-			acc.push({
-				label: service.subtitle
-					? `${service.title} • ${service.subtitle}`
-					: service.title,
-				images: match.images
-			})
-
-			return acc
-		}, [])
-	}, [])
+	// категория показывается только если в ней есть хотя бы одно загруженное фото
+	const portfolioGroups = useMemo(
+		() =>
+			categories
+				.map(category => ({
+					title: category.title,
+					photos: category.items
+						.flatMap(it =>
+							it.images.map(src => ({
+								src,
+								caption: it.caption,
+								alt: `${category.title} – ${it.caption}`
+							}))
+						)
+						.filter(photo => !failed.has(photo.src))
+				}))
+				.filter(group => group.photos.length > 0),
+		[failed]
+	)
 
 	useEffect(() => {
 		if (!selectedImage) {
@@ -105,27 +118,30 @@ export default function Portfolio() {
 
 			<div className={styles.groups}>
 				{portfolioGroups.map(group => (
-					<div key={group.label} className={styles.group}>
-						<h3 className={styles.groupTitle}>{group.label}</h3>
+					<div key={group.title} className={styles.group}>
+						<h3 className={styles.groupTitle}>{group.title}</h3>
 						<div className={styles.imageRow}>
-							{group.images.map((imageSrc, index) => (
-								<button
-									type='button'
-									key={`${group.label}-${index}`}
-									className={styles.imageButton}
-									onClick={() =>
-										setSelectedImage({
-											src: imageSrc,
-											alt: `${group.label} ${index + 1}`
-										})
-									}
-								>
-									<img
-										className={styles.thumb}
-										src={imageSrc}
-										alt={`${group.label} ${index + 1}`}
-									/>
-								</button>
+							{group.photos.map(photo => (
+								<figure key={photo.src} className={styles.item}>
+									<button
+										type='button'
+										className={styles.imageButton}
+										onClick={() =>
+											setSelectedImage({ src: photo.src, alt: photo.alt })
+										}
+									>
+										<img
+											className={styles.thumb}
+											src={photo.src}
+											alt={photo.alt}
+											loading='lazy'
+											onError={() => handleError(photo.src)}
+										/>
+									</button>
+									<figcaption className={styles.caption}>
+										{photo.caption}
+									</figcaption>
+								</figure>
 							))}
 						</div>
 					</div>

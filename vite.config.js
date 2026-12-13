@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import injectHTML from 'vite-plugin-html-inject'
 
 export default defineConfig({
-	base: '/harmony-of-nails/',
+	base: '/',
 	root: 'src',
 	publicDir: '../public',
 	server: {

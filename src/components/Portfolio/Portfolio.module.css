@@ -51,27 +51,32 @@
 }
 
 .imageRow {
-	display: flex;
-	gap: 12px;
-	overflow-x: auto;
-	padding-bottom: 6px;
-	scrollbar-width: thin;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 16px;
+}
+
+.item {
+	margin: 0;
+	min-width: 0;
 }
 
 .imageButton {
+	display: block;
+	width: 100%;
 	border: none;
 	background: transparent;
 	padding: 0;
 	cursor: zoom-in;
-	flex-shrink: 0;
 }
 
 .thumb {
-	width: min(220px, 70vw);
-	height: 160px;
+	width: 100%;
+	aspect-ratio: 4 / 5;
 	object-fit: cover;
 	border-radius: var(--radius);
 	border: 1px solid var(--line);
+	background: var(--line);
 	display: block;
 	transition: transform 0.2s ease;
 }
@@ -80,6 +85,13 @@
 	transform: scale(1.02);
 }
 
+.caption {
+	margin-top: 8px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--text);
+	text-align: center;
+}
 .lightbox {
 	position: fixed;
 	inset: 0;
@@ -126,7 +138,8 @@
 		margin-bottom: 10px;
 	}
 
-	.imageRow {
+.imageRow {
+		grid-template-columns: repeat(2, 1fr);
 		gap: 10px;
 	}
 

@@ -2,7 +2,8 @@
 	"name": "harmony-of-nails",
 	"private": true,
 	"version": "0.0.0",
-	"homepage": "https://lxry-comet.github.io/harmony-of-nails/",
+	"homepage": "https://beautisalonswinoujscie.pl/",
+	"build": "vite build",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/lxry-comet/harmony-of-nails.git"

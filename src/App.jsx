@@ -6,12 +6,13 @@ import Kontakt from './components/Kontakt/Kontakt.jsx'
 import Portfolio from './components/Portfolio/Portfolio.jsx'
 import Salony from './components/Salony/Salony.jsx'
 import Uslugi from './components/Uslugi/Uslugi.jsx'
-
+import NaszePodejscie from './components/NaszePodejscie/NaszePodejscie.jsx'
 function HomePage() {
 	return (
 		<>
 			<Hero />
 			<Uslugi />
+			<NaszePodejscie/>
 			<Portfolio />
 			{/* <Opinie /> */}
 			<Salony />
