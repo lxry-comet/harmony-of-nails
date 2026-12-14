@@ -3,20 +3,19 @@
 	"private": true,
 	"version": "0.0.0",
 	"homepage": "https://beautisalonswinoujscie.pl/",
-	"build": "vite build",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/lxry-comet/harmony-of-nails.git"
 	},
 	"type": "module",
-	"scripts": {
-		"dev": "vite",
-		"build": "vite build --base=/harmony-of-nails/",
-		"predeploy": "npm run build",
-		"deploy": "gh-pages -d dist",
-		"lint": "eslint .",
-		"preview": "vite preview"
-	},
+"scripts": {
+	"dev": "vite",
+	"build": "vite build",
+	"predeploy": "npm run build",
+	"deploy": "gh-pages -d dist",
+	"lint": "eslint .",
+	"preview": "vite preview"
+},
 	"dependencies": {
 		"react": "^19.2.6",
 		"react-dom": "^19.2.6",
